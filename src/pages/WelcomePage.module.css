@@ -109,8 +109,10 @@
 /* ===== 内容区 ===== */
 .content {
   width: 100%;
-  overflow: hidden;
-  min-height: 340px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 200px;
+  max-height: 60vh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -122,6 +124,7 @@
   align-items: center;
   text-align: center;
   width: 100%;
+  padding: 0.5rem 0;
 }
 
 .title {
