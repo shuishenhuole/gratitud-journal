@@ -1,0 +1,213 @@
+.container {
+  max-width: 640px;
+  margin: 0 auto;
+  padding-top: 2rem;
+  position: relative;
+}
+
+.streak {
+  text-align: center;
+  margin-bottom: 2rem;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.streakNumber {
+  font-family: var(--font-serif);
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--color-warm-orange);
+  line-height: 1;
+}
+
+.streakLabel {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.prompt {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.promptText {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+.editor {
+  background: var(--color-card-bg);
+  border-radius: var(--radius-xl);
+  padding: 2rem;
+  box-shadow: var(--shadow-md);
+}
+
+.textarea {
+  width: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: var(--color-text-primary);
+  background: transparent;
+  min-height: 150px;
+}
+
+.textarea::placeholder {
+  color: var(--color-text-muted);
+}
+
+.tagSection {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(139, 105, 20, 0.1);
+}
+
+.tagInputWrapper {
+  display: flex;
+  align-items: center;
+}
+
+.tagInput {
+  flex: 1;
+  padding: 0.5rem 0;
+  font-size: 0.9rem;
+  color: var(--color-text-primary);
+  background: transparent;
+}
+
+.tagInput::placeholder {
+  color: var(--color-text-muted);
+}
+
+.tagList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.tag {
+  font-size: 0.8rem;
+  color: var(--color-warm-brown);
+  background: rgba(255, 217, 125, 0.3);
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.tag:hover {
+  background: rgba(255, 217, 125, 0.5);
+}
+
+.submitBtn {
+  margin-top: 1.5rem;
+  width: 100%;
+  padding: 1rem;
+  background: linear-gradient(135deg, var(--color-warm-yellow), var(--color-warm-orange));
+  color: white;
+  font-size: 1rem;
+  font-weight: 500;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all var(--transition-fast);
+  box-shadow: 0 4px 12px rgba(244, 162, 97, 0.3);
+}
+
+.submitBtn:hover:not(:disabled) {
+  box-shadow: 0 6px 20px rgba(244, 162, 97, 0.4);
+}
+
+.submitBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.submitIcon {
+  font-size: 1.2rem;
+}
+
+/* 已完成状态 */
+.doneCard {
+  text-align: center;
+  background: var(--color-card-bg);
+  border-radius: var(--radius-xl);
+  padding: 3rem 2rem;
+  box-shadow: var(--shadow-md);
+}
+
+.doneIcon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+}
+
+.doneTitle {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  color: var(--color-warm-brown);
+  margin-bottom: 1.5rem;
+}
+
+.doneContent {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: var(--color-text-primary);
+  margin-bottom: 1rem;
+}
+
+.doneTags {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.doneHint {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+/* 成功动画 */
+.successOverlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 999;
+}
+
+.successGlow {
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 217, 125, 0.6) 0%,
+    rgba(244, 162, 97, 0.3) 40%,
+    transparent 70%
+  );
+}
+
+@media (max-width: 768px) {
+  .editor {
+    padding: 1.5rem;
+  }
+  
+  .streakNumber {
+    font-size: 2.5rem;
+  }
+}

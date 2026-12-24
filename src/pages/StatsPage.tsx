@@ -1,0 +1,183 @@
+import { useEffect, useMemo } from 'react'
+import { motion } from 'framer-motion'
+import dayjs from 'dayjs'
+import { useGratitudeStore } from '../stores/gratitudeStore'
+import styles from './StatsPage.module.css'
+
+function StatsPage() {
+  const { entries, streak, loadEntries, calculateStreak } = useGratitudeStore()
+
+  useEffect(() => {
+    loadEntries()
+    calculateStreak()
+  }, [loadEntries, calculateStreak])
+
+  // 统计数据
+  const stats = useMemo(() => {
+    const now = dayjs()
+    const thisMonth = entries.filter(e => 
+      dayjs(e.createdAt).month() === now.month() && 
+      dayjs(e.createdAt).year() === now.year()
+    )
+    const thisYear = entries.filter(e => 
+      dayjs(e.createdAt).year() === now.year()
+    )
+
+    // 标签统计
+    const tagCount = new Map<string, number>()
+    entries.forEach(entry => {
+      entry.tags.forEach(tag => {
+        tagCount.set(tag, (tagCount.get(tag) || 0) + 1)
+      })
+    })
+    const topTags = Array.from(tagCount.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+
+    return {
+      total: entries.length,
+      thisMonth: thisMonth.length,
+      thisYear: thisYear.length,
+      topTags
+    }
+  }, [entries])
+
+  // 热力图数据（最近 12 周）
+  const heatmapData = useMemo(() => {
+    const weeks: Array<Array<{ date: string; count: number }>> = []
+    const today = dayjs()
+    
+    for (let week = 11; week >= 0; week--) {
+      const weekData: Array<{ date: string; count: number }> = []
+      for (let day = 6; day >= 0; day--) {
+        const date = today.subtract(week * 7 + day, 'day').format('YYYY-MM-DD')
+        const count = entries.filter(e => e.date === date).length
+        weekData.push({ date, count })
+      }
+      weeks.push(weekData)
+    }
+    
+    return weeks
+  }, [entries])
+
+  const getHeatmapColor = (count: number) => {
+    if (count === 0) return 'var(--color-cream-dark)'
+    if (count === 1) return 'rgba(255, 217, 125, 0.4)'
+    if (count === 2) return 'rgba(255, 217, 125, 0.7)'
+    return 'var(--color-warm-orange)'
+  }
+
+  return (
+    <div className={styles.container}>
+      <motion.div
+        className={styles.header}
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+      >
+        <h1 className={styles.title}>我的数据</h1>
+        <p className={styles.subtitle}>记录成长的轨迹</p>
+      </motion.div>
+
+      {/* 统计卡片 */}
+      <div className={styles.statsGrid}>
+        <motion.div
+          className={styles.statCard}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+        >
+          <div className={styles.statIcon}>🔥</div>
+          <div className={styles.statValue}>{streak}</div>
+          <div className={styles.statLabel}>连续天数</div>
+        </motion.div>
+
+        <motion.div
+          className={styles.statCard}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+        >
+          <div className={styles.statIcon}>✨</div>
+          <div className={styles.statValue}>{stats.total}</div>
+          <div className={styles.statLabel}>总记录数</div>
+        </motion.div>
+
+        <motion.div
+          className={styles.statCard}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+        >
+          <div className={styles.statIcon}>📅</div>
+          <div className={styles.statValue}>{stats.thisMonth}</div>
+          <div className={styles.statLabel}>本月记录</div>
+        </motion.div>
+
+        <motion.div
+          className={styles.statCard}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4 }}
+        >
+          <div className={styles.statIcon}>🌟</div>
+          <div className={styles.statValue}>{stats.thisYear}</div>
+          <div className={styles.statLabel}>本年记录</div>
+        </motion.div>
+      </div>
+
+      {/* 热力图 */}
+      <motion.div
+        className={styles.heatmap}
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.5 }}
+      >
+        <h2 className={styles.sectionTitle}>最近 12 周</h2>
+        <div className={styles.heatmapGrid}>
+          {heatmapData.map((week, weekIndex) => (
+            <div key={weekIndex} className={styles.heatmapWeek}>
+              {week.map((day, dayIndex) => (
+                <div
+                  key={`${weekIndex}-${dayIndex}`}
+                  className={styles.heatmapCell}
+                  style={{ backgroundColor: getHeatmapColor(day.count) }}
+                  title={`${day.date}: ${day.count} 条记录`}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+        <div className={styles.heatmapLegend}>
+          <span>少</span>
+          <div className={styles.legendCell} style={{ backgroundColor: 'var(--color-cream-dark)' }} />
+          <div className={styles.legendCell} style={{ backgroundColor: 'rgba(255, 217, 125, 0.4)' }} />
+          <div className={styles.legendCell} style={{ backgroundColor: 'rgba(255, 217, 125, 0.7)' }} />
+          <div className={styles.legendCell} style={{ backgroundColor: 'var(--color-warm-orange)' }} />
+          <span>多</span>
+        </div>
+      </motion.div>
+
+      {/* 热门标签 */}
+      {stats.topTags.length > 0 && (
+        <motion.div
+          className={styles.tags}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.6 }}
+        >
+          <h2 className={styles.sectionTitle}>热门标签</h2>
+          <div className={styles.tagList}>
+            {stats.topTags.map(([tag, count]) => (
+              <div key={tag} className={styles.tagItem}>
+                <span className={styles.tagName}>#{tag}</span>
+                <span className={styles.tagCount}>{count}</span>
+              </div>
+            ))}
+          </div>
+        </motion.div>
+      )}
+    </div>
+  )
+}
+
+export default StatsPage
