@@ -98,52 +98,62 @@ function TourGuide({ tourKey, steps, onComplete }: TourGuideProps) {
       const padding = 8
       const offset = 16
       const step = steps[current] || { placement: 'bottom' }
-
+      
+      // 小屏幕（宽度 <= 480px）时，tooltip 居中显示
+      const isSmallScreen = vw <= 480
+      
       let top = 0
       let left = 0
       let actualPlacement = step.placement || 'bottom'
 
-      // 理想位置
-      switch (step.placement || 'bottom') {
-        case 'bottom':
-          top = rect.top + rect.height + padding + offset
-          left = rect.left + rect.width / 2
-          break
-        case 'top':
-          top = rect.top - padding - offset
-          left = rect.left + rect.width / 2
-          break
-        case 'right':
-          top = rect.top + rect.height / 2
-          left = rect.left + rect.width + padding + offset
-          break
-        case 'left':
-          top = rect.top + rect.height / 2
-          left = rect.left - padding - offset
-          break
-      }
-
-      // 水平边界钳制
-      const halfW = w / 2
-      if (left - halfW < 16) {
-        left = 16 + halfW
-      } else if (left + halfW > vw - 16) {
-        left = vw - 16 - halfW
-      }
-
-      // 垂直 - 超出底部则翻到上方
-      if ((step.placement || 'bottom') === 'bottom' && top + h > vh - 16) {
-        top = rect.top - padding - offset
-        actualPlacement = 'top'
-      }
-      // 超出顶部则翻到下方
-      else if (step.placement === 'top' && top - h < 16) {
-        top = rect.top + rect.height + padding + offset
+      if (isSmallScreen) {
+        // 小屏幕：居中显示
+        left = vw / 2
+        top = (vh - h) / 2
         actualPlacement = 'bottom'
-      }
+      } else {
+        // 大屏幕：根据目标位置计算
+        switch (step.placement || 'bottom') {
+          case 'bottom':
+            top = rect.top + rect.height + padding + offset
+            left = rect.left + rect.width / 2
+            break
+          case 'top':
+            top = rect.top - padding - offset
+            left = rect.left + rect.width / 2
+            break
+          case 'right':
+            top = rect.top + rect.height / 2
+            left = rect.left + rect.width + padding + offset
+            break
+          case 'left':
+            top = rect.top + rect.height / 2
+            left = rect.left - padding - offset
+            break
+        }
 
-      // 垂直边界钳制
-      top = Math.max(16, Math.min(top, vh - h - 16))
+        // 水平边界钳制
+        const halfW = w / 2
+        if (left - halfW < 16) {
+          left = 16 + halfW
+        } else if (left + halfW > vw - 16) {
+          left = vw - 16 - halfW
+        }
+
+        // 垂直 - 超出底部则翻到上方
+        if ((step.placement || 'bottom') === 'bottom' && top + h > vh - 16) {
+          top = rect.top - padding - offset
+          actualPlacement = 'top'
+        }
+        // 超出顶部则翻到下方
+        else if (step.placement === 'top' && top - h < 16) {
+          top = rect.top + rect.height + padding + offset
+          actualPlacement = 'bottom'
+        }
+
+        // 垂直边界钳制
+        top = Math.max(16, Math.min(top, vh - h - 16))
+      }
 
       setPos({ top, left, actualPlacement })
     })
