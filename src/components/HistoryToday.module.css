@@ -1,0 +1,114 @@
+.container {
+  margin-top: 2rem;
+  background: var(--color-card-bg);
+  border-radius: var(--radius-xl);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.headerIcon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 时间胶囊图标 - 纯 CSS */
+.capsule {
+  width: 20px;
+  height: 28px;
+  border-radius: 10px;
+  background: linear-gradient(to bottom, var(--color-warm-yellow) 50%, var(--color-warm-orange) 50%);
+  position: relative;
+}
+
+.capsule::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--color-card-bg);
+}
+
+.title {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  color: var(--color-warm-brown);
+}
+
+.subtitle {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.item {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.75rem;
+  background: var(--color-cream);
+  border-radius: var(--radius-md);
+}
+
+.yearBadge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--color-warm-brown);
+  background: rgba(255, 217, 125, 0.4);
+  border-radius: var(--radius-sm);
+}
+
+.content {
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--color-text-primary);
+  flex: 1;
+}
+
+.tags {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.tag {
+  font-size: 0.7rem;
+  color: var(--color-warm-brown);
+  background: rgba(255, 217, 125, 0.3);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+}
+
+.toggleBtn {
+  margin-top: 0.75rem;
+  width: 100%;
+  padding: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  text-align: center;
+  transition: color var(--transition-fast);
+}
+
+.toggleBtn:hover {
+  color: var(--color-warm-brown);
+}

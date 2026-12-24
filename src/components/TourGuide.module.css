@@ -42,6 +42,8 @@
   border-radius: var(--radius-lg);
   padding: 1.25rem 1.5rem;
   width: 280px;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
   box-shadow: 0 8px 32px rgba(139, 105, 20, 0.15);
   z-index: 10;
 }
@@ -119,12 +121,16 @@
   color: var(--color-text-secondary);
   line-height: 1.6;
   margin-bottom: 1rem;
+  max-height: 120px;
+  overflow-y: auto;
 }
 
 .tooltipActions {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-shrink: 0;
+  margin-top: auto;
 }
 
 .skipBtn {
@@ -171,7 +177,8 @@
 
 @media (max-width: 480px) {
   .tooltip {
-    width: 240px;
+    width: calc(100vw - 48px);
+    max-width: 280px;
     padding: 1rem 1.25rem;
   }
   
@@ -181,5 +188,11 @@
   
   .tooltipDesc {
     font-size: 0.8rem;
+    max-height: 100px;
+  }
+  
+  .navBtns {
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 }

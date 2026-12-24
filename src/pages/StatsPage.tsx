@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import dayjs from 'dayjs'
 import { useGratitudeStore } from '../stores/gratitudeStore'
 import TourGuide from '../components/TourGuide'
+import ExportPanel from '../components/ExportPanel'
 import styles from './StatsPage.module.css'
 
 const tourSteps = [
@@ -105,8 +106,11 @@ function StatsPage() {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
       >
-        <h1 className={styles.title}>我的数据</h1>
-        <p className={styles.subtitle}>记录成长的轨迹</p>
+        <div>
+          <h1 className={styles.title}>我的数据</h1>
+          <p className={styles.subtitle}>记录成长的轨迹</p>
+        </div>
+        <ExportPanel />
       </motion.div>
 
       {/* 统计卡片 */}

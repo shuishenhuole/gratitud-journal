@@ -1,0 +1,177 @@
+.container {
+  position: relative;
+  display: inline-block;
+}
+
+.triggerBtn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.2rem;
+  background: var(--color-card-bg);
+  border: 1px solid rgba(139, 105, 20, 0.15);
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.triggerBtn:hover {
+  border-color: var(--color-warm-yellow);
+  color: var(--color-warm-brown);
+}
+
+.icon {
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 下载图标 - 纯 CSS */
+.downloadIcon {
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-top: none;
+  position: relative;
+}
+
+.downloadIcon::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  height: 8px;
+  background: currentColor;
+}
+
+.downloadIcon::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  background: var(--color-card-bg);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 0.5rem;
+  min-width: 220px;
+  z-index: 100;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem;
+  border-radius: var(--radius-md);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.option:hover:not(:disabled) {
+  background: var(--color-cream);
+}
+
+.option:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.optionIcon {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-cream);
+  border-radius: var(--radius-sm);
+}
+
+/* Markdown 图标 */
+.mdIcon {
+  width: 20px;
+  height: 16px;
+  border: 2px solid var(--color-warm-brown);
+  border-radius: 2px;
+  position: relative;
+}
+
+.mdIcon::before {
+  content: 'M↓';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 8px;
+  font-weight: 700;
+  color: var(--color-warm-brown);
+}
+
+/* JSON 图标 */
+.jsonIcon {
+  width: 20px;
+  height: 16px;
+  border: 2px solid var(--color-warm-brown);
+  border-radius: 2px;
+  position: relative;
+}
+
+.jsonIcon::before {
+  content: '{ }';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 8px;
+  font-weight: 700;
+  color: var(--color-warm-brown);
+}
+
+.optionContent {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.optionTitle {
+  font-size: 0.85rem;
+  color: var(--color-text-primary);
+  font-weight: 500;
+}
+
+.optionDesc {
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+}
+
+.loading {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--color-cream-dark);
+  border-top-color: var(--color-warm-orange);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

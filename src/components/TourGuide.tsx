@@ -26,6 +26,7 @@ function TourGuide({ tourKey, steps, onComplete }: TourGuideProps) {
   const [current, setCurrent] = useState(0)
   const [active, setActive] = useState(false)
   const [rect, setRect] = useState<Rect | null>(null)
+  const [direction, setDirection] = useState(1)
 
   useEffect(() => {
     const done = localStorage.getItem(`tour-${tourKey}`)
@@ -68,6 +69,7 @@ function TourGuide({ tourKey, steps, onComplete }: TourGuideProps) {
 
   const next = () => {
     if (current < steps.length - 1) {
+      setDirection(1)
       setCurrent(c => c + 1)
     } else {
       finish()
@@ -75,55 +77,99 @@ function TourGuide({ tourKey, steps, onComplete }: TourGuideProps) {
   }
 
   const prev = () => {
-    if (current > 0) setCurrent(c => c - 1)
+    if (current > 0) {
+      setDirection(-1)
+      setCurrent(c => c - 1)
+    }
   }
 
   if (!active || !rect) return null
 
   const step = steps[current]
-  const placement = step.placement || 'bottom'
   const padding = 8
+  const tooltipWidth = 280
+  const tooltipHeight = 180 // 估算高度
 
-  // 计算气泡位置
+  // 智能计算气泡位置，避免溢出
   const getTooltipStyle = (): React.CSSProperties => {
     const offset = 16
-    switch (placement) {
+    const viewportWidth = window.innerWidth
+    const viewportHeight = window.innerHeight
+    const scrollX = window.scrollX
+    const scrollY = window.scrollY
+
+    let top = 0
+    let left = 0
+    let transform = ''
+    let actualPlacement = step.placement || 'bottom'
+
+    // 计算理想位置
+    switch (step.placement || 'bottom') {
       case 'bottom':
-        return {
-          top: rect.top + rect.height + padding + offset,
-          left: rect.left + rect.width / 2,
-          transform: 'translateX(-50%)'
-        }
+        top = rect.top + rect.height + padding + offset
+        left = rect.left + rect.width / 2
+        transform = 'translateX(-50%)'
+        break
       case 'top':
-        return {
-          top: rect.top - padding - offset,
-          left: rect.left + rect.width / 2,
-          transform: 'translate(-50%, -100%)'
-        }
+        top = rect.top - padding - offset
+        left = rect.left + rect.width / 2
+        transform = 'translate(-50%, -100%)'
+        break
       case 'right':
-        return {
-          top: rect.top + rect.height / 2,
-          left: rect.left + rect.width + padding + offset,
-          transform: 'translateY(-50%)'
-        }
+        top = rect.top + rect.height / 2
+        left = rect.left + rect.width + padding + offset
+        transform = 'translateY(-50%)'
+        break
       case 'left':
-        return {
-          top: rect.top + rect.height / 2,
-          left: rect.left - padding - offset,
-          transform: 'translate(-100%, -50%)'
-        }
+        top = rect.top + rect.height / 2
+        left = rect.left - padding - offset
+        transform = 'translate(-100%, -50%)'
+        break
     }
+
+    // 边界检测和调整
+    const tooltipLeft = left - (transform.includes('-50%') ? tooltipWidth / 2 : transform.includes('-100%') ? tooltipWidth : 0)
+    const tooltipTop = top - (transform.includes('-100%') ? tooltipHeight : transform.includes('-50%') ? tooltipHeight / 2 : 0)
+
+    // 水平边界
+    if (tooltipLeft < scrollX + 16) {
+      left = scrollX + 16 + (transform.includes('-50%') ? tooltipWidth / 2 : transform.includes('-100%') ? tooltipWidth : 0)
+    } else if (tooltipLeft + tooltipWidth > scrollX + viewportWidth - 16) {
+      left = scrollX + viewportWidth - 16 - (transform.includes('-50%') ? tooltipWidth / 2 : 0)
+      if (transform.includes('-100%')) {
+        left = scrollX + viewportWidth - 16 + tooltipWidth
+      }
+    }
+
+    // 垂直边界 - 如果超出底部，改为上方显示
+    if ((step.placement || 'bottom') === 'bottom' && top + tooltipHeight > scrollY + viewportHeight - 16) {
+      top = rect.top - padding - offset
+      transform = 'translate(-50%, -100%)'
+      actualPlacement = 'top'
+    }
+    // 如果超出顶部，改为下方显示
+    else if (step.placement === 'top' && top - tooltipHeight < scrollY + 16) {
+      top = rect.top + rect.height + padding + offset
+      transform = 'translateX(-50%)'
+      actualPlacement = 'bottom'
+    }
+
+    return { top, left, transform, '--actual-placement': actualPlacement } as React.CSSProperties
   }
 
   // 箭头方向
-  const getArrowClass = () => {
+  const getArrowClass = (placement: string) => {
     switch (placement) {
       case 'bottom': return styles.arrowTop
       case 'top': return styles.arrowBottom
       case 'right': return styles.arrowLeft
       case 'left': return styles.arrowRight
+      default: return styles.arrowTop
     }
   }
+
+  const tooltipStyle = getTooltipStyle()
+  const actualPlacement = tooltipStyle['--actual-placement'] as string
 
   return (
     <motion.div
@@ -134,67 +180,100 @@ function TourGuide({ tourKey, steps, onComplete }: TourGuideProps) {
     >
       {/* 遮罩层 - 使用 clip-path 挖洞 */}
       <div className={styles.mask}>
-        <div
+        <motion.div
           className={styles.hole}
-          style={{
+          animate={{
             top: rect.top - padding,
             left: rect.left - padding,
             width: rect.width + padding * 2,
             height: rect.height + padding * 2
           }}
+          transition={{ type: 'spring', stiffness: 300, damping: 30 }}
         />
       </div>
 
       {/* 高亮边框 */}
       <motion.div
         className={styles.highlight}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        style={{
+        animate={{
           top: rect.top - padding,
           left: rect.left - padding,
           width: rect.width + padding * 2,
           height: rect.height + padding * 2
         }}
+        transition={{ type: 'spring', stiffness: 300, damping: 30 }}
       />
 
       {/* 气泡 */}
-      <motion.div
-        className={`${styles.tooltip} ${getArrowClass()}`}
-        style={getTooltipStyle()}
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-      >
-        {/* 步骤指示 */}
-        <div className={styles.stepIndicator}>
-          {steps.map((_, i) => (
-            <div
-              key={i}
-              className={`${styles.stepDot} ${i === current ? styles.stepDotActive : ''} ${i < current ? styles.stepDotDone : ''}`}
-            />
-          ))}
-        </div>
-
-        <h3 className={styles.tooltipTitle}>{step.title}</h3>
-        <p className={styles.tooltipDesc}>{step.desc}</p>
-
-        <div className={styles.tooltipActions}>
-          <button className={styles.skipBtn} onClick={finish}>
-            跳过
-          </button>
-          <div className={styles.navBtns}>
-            {current > 0 && (
-              <button className={styles.prevBtn} onClick={prev}>
-                上一步
-              </button>
-            )}
-            <button className={styles.nextBtn} onClick={next}>
-              {current === steps.length - 1 ? '知道了' : '下一步'}
-            </button>
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={current}
+          className={`${styles.tooltip} ${getArrowClass(actualPlacement)}`}
+          style={{
+            top: tooltipStyle.top,
+            left: tooltipStyle.left,
+          }}
+          initial={{ 
+            opacity: 0, 
+            scale: 0.85,
+            x: direction * 30
+          }}
+          animate={{ 
+            opacity: 1, 
+            scale: 1,
+            x: 0
+          }}
+          exit={{ 
+            opacity: 0, 
+            scale: 0.85,
+            x: -direction * 30
+          }}
+          transition={{ 
+            type: 'spring', 
+            stiffness: 400, 
+            damping: 30
+          }}
+        >
+          {/* 步骤指示器 */}
+          <div className={styles.stepIndicator}>
+            {steps.map((_, i) => (
+              <motion.div
+                key={i}
+                className={`${styles.stepDot} ${i === current ? styles.stepDotActive : ''} ${i < current ? styles.stepDotDone : ''}`}
+                layout
+                transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+              />
+            ))}
           </div>
-        </div>
-      </motion.div>
+
+          <h3 className={styles.tooltipTitle}>
+            {step.title}
+          </h3>
+          
+          <p className={styles.tooltipDesc}>
+            {step.desc}
+          </p>
+
+          <div className={styles.tooltipActions}>
+            <button className={styles.skipBtn} onClick={finish}>
+              跳过
+            </button>
+            <div className={styles.navBtns}>
+              {current > 0 && (
+                <button
+                  className={styles.prevBtn}
+                  onClick={prev}
+                >
+                  上一步
+                </button>
+              )}
+              <button className={styles.nextBtn} onClick={next}>
+                {current === steps.length - 1 ? '知道了' : '下一步'}
+              </button>
+            </div>
+          </div>
+        </motion.div>
+      </AnimatePresence>
     </motion.div>
   )
 }
