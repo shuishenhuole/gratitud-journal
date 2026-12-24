@@ -29,18 +29,13 @@ interface TooltipPos {
   actualPlacement: string
 }
 
-interface TooltipSize {
-  width: number
-  height: number
-}
-
 function TourGuide({ tourKey, steps, onComplete }: TourGuideProps) {
   const { t } = useLanguage()
   const [current, setCurrent] = useState(0)
   const [active, setActive] = useState(false)
   const [rect, setRect] = useState<ViewRect | null>(null)
   const [direction, setDirection] = useState(1)
-  const [pos, setPos] = useState<TooltipPos>({ top: 0, left: 0, actualPlacement: 'bottom' })
+  const [pos, setPos] = useState<TooltipPos | null>(null)
   const tooltipRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -51,7 +46,7 @@ function TourGuide({ tourKey, steps, onComplete }: TourGuideProps) {
     }
   }, [tourKey, steps.length])
 
-  // 获取目标元素的视口坐标（fixed 定位用）
+  // 获取目标元素的视口坐标
   const updateRect = useCallback(() => {
     if (!active || current >= steps.length) return
     const el = document.querySelector(steps[current].target)
@@ -63,7 +58,6 @@ function TourGuide({ tourKey, steps, onComplete }: TourGuideProps) {
         width: r.width,
         height: r.height
       })
-      // 确保目标元素在视口中可见
       el.scrollIntoView({ behavior: 'smooth', block: 'center' })
     }
   }, [active, current, steps])
@@ -80,78 +74,82 @@ function TourGuide({ tourKey, steps, onComplete }: TourGuideProps) {
 
   // 步骤切换时重新定位
   useEffect(() => {
+    // 切换步骤时先重置 pos，等测量完再显示
+    setPos(null)
     const timer = setTimeout(updateRect, 100)
     return () => clearTimeout(timer)
   }, [current, updateRect])
 
-  // 计算气泡位置
-  const calcPosition = useCallback((size: TooltipSize): TooltipPos => {
-    if (!rect) return { top: 0, left: 0, actualPlacement: 'bottom' }
-    const vw = window.innerWidth
-    const vh = window.innerHeight
-    const padding = 8
-    const offset = 16
-    const step = steps[current] || { placement: 'bottom' }
-
-    let top = 0
-    let left = 0
-    let actualPlacement = step.placement || 'bottom'
-
-    // 理想位置
-    switch (step.placement || 'bottom') {
-      case 'bottom':
-        top = rect.top + rect.height + padding + offset
-        left = rect.left + rect.width / 2
-        break
-      case 'top':
-        top = rect.top - padding - offset
-        left = rect.left + rect.width / 2
-        break
-      case 'right':
-        top = rect.top + rect.height / 2
-        left = rect.left + rect.width + padding + offset
-        break
-      case 'left':
-        top = rect.top + rect.height / 2
-        left = rect.left - padding - offset
-        break
-    }
-
-    // 水平边界检测 - 使用实际测量的宽度，为 0 时用默认值
-    const tooltipW = size.width > 0 ? size.width : 280
-    if (left - tooltipW / 2 < 16) {
-      left = 16 + tooltipW / 2
-    } else if (left + tooltipW / 2 > vw - 16) {
-      left = vw - 16 - tooltipW / 2
-    }
-
-    // 最终边界钳制，确保 tooltip 完全在视口内
-    left = Math.max(tooltipW / 2 + 16, Math.min(left, vw - tooltipW / 2 - 16))
-
-    // 垂直 - 超出底部则翻到上方
-    if ((step.placement || 'bottom') === 'bottom' && top + size.height > vh - 16) {
-      top = rect.top - padding - offset
-      actualPlacement = 'top'
-    }
-    // 超出顶部则翻到下方
-    else if (step.placement === 'top' && top - size.height < 16) {
-      top = rect.top + rect.height + padding + offset
-      actualPlacement = 'bottom'
-    }
-
-    // 确保不超出视口
-    top = Math.max(16, Math.min(top, vh - size.height - 16))
-
-    return { top, left, actualPlacement }
-  }, [rect, current, steps])
-
-  // 浏览器绘制完成后测量实际尺寸并修正位置
+  // 测量 tooltip 实际尺寸并计算位置
   useEffect(() => {
     if (!tooltipRef.current || !rect) return
-    const w = tooltipRef.current.offsetWidth || 280
-    const h = tooltipRef.current.offsetHeight || 180
-    setPos(calcPosition({ width: w, height: h }))
-  }, [rect, current, calcPosition])
+
+    // 使用 requestAnimationFrame 确保元素已完全渲染
+    const raf = requestAnimationFrame(() => {
+      if (!tooltipRef.current) return
+
+      const el = tooltipRef.current
+      const rect_box = el.getBoundingClientRect()
+      const w = rect_box.width || 280
+      const h = rect_box.height || 180
+
+      const vw = window.innerWidth
+      const vh = window.innerHeight
+      const padding = 8
+      const offset = 16
+      const step = steps[current] || { placement: 'bottom' }
+
+      let top = 0
+      let left = 0
+      let actualPlacement = step.placement || 'bottom'
+
+      // 理想位置
+      switch (step.placement || 'bottom') {
+        case 'bottom':
+          top = rect.top + rect.height + padding + offset
+          left = rect.left + rect.width / 2
+          break
+        case 'top':
+          top = rect.top - padding - offset
+          left = rect.left + rect.width / 2
+          break
+        case 'right':
+          top = rect.top + rect.height / 2
+          left = rect.left + rect.width + padding + offset
+          break
+        case 'left':
+          top = rect.top + rect.height / 2
+          left = rect.left - padding - offset
+          break
+      }
+
+      // 水平边界钳制
+      const halfW = w / 2
+      if (left - halfW < 16) {
+        left = 16 + halfW
+      } else if (left + halfW > vw - 16) {
+        left = vw - 16 - halfW
+      }
+
+      // 垂直 - 超出底部则翻到上方
+      if ((step.placement || 'bottom') === 'bottom' && top + h > vh - 16) {
+        top = rect.top - padding - offset
+        actualPlacement = 'top'
+      }
+      // 超出顶部则翻到下方
+      else if (step.placement === 'top' && top - h < 16) {
+        top = rect.top + rect.height + padding + offset
+        actualPlacement = 'bottom'
+      }
+
+      // 垂直边界钳制
+      top = Math.max(16, Math.min(top, vh - h - 16))
+
+      setPos({ top, left, actualPlacement })
+    })
+
+    return () => cancelAnimationFrame(raf)
+  }, [rect, current, steps])
 
   const finish = () => {
     localStorage.setItem(`tour-${tourKey}`, 'true')
@@ -232,10 +230,11 @@ function TourGuide({ tourKey, steps, onComplete }: TourGuideProps) {
         <motion.div
           key={current}
           ref={tooltipRef}
-          className={`${styles.tooltip} ${getArrowClass(pos.actualPlacement)}`}
+          className={`${styles.tooltip} ${pos ? getArrowClass(pos.actualPlacement) : ''}`}
           style={{
-            top: pos.top,
-            left: pos.left,
+            top: pos?.top ?? -9999,
+            left: pos?.left ?? -9999,
+            opacity: pos ? 1 : 0,
           }}
           initial={{ 
             opacity: 0, 
@@ -243,9 +242,9 @@ function TourGuide({ tourKey, steps, onComplete }: TourGuideProps) {
             x: direction * 30
           }}
           animate={{ 
-            opacity: 1, 
-            scale: 1,
-            x: 0
+            opacity: pos ? 1 : 0, 
+            scale: pos ? 1 : 0.85,
+            x: pos ? 0 : direction * 30
           }}
           exit={{ 
             opacity: 0, 

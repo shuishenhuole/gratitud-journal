@@ -171,10 +171,12 @@
   box-shadow: 0 2px 8px rgba(244, 162, 97, 0.3);
 }
 
+/* ===== 移动端适配 ===== */
 @media (max-width: 480px) {
   .tooltip {
-    width: calc(100vw - 32px);
-    max-width: 260px;
+    width: auto;
+    max-width: calc(100vw - 32px);
+    min-width: 200px;
     padding: 1rem;
   }
   
@@ -188,9 +190,24 @@
     line-height: 1.5;
   }
   
+  .tooltipActions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  
   .skipBtn {
     font-size: 0.7rem;
     padding: 3px 6px;
+    order: 2;
+    width: 100%;
+    text-align: center;
+    margin-top: 4px;
+  }
+  
+  .navBtns {
+    order: 1;
+    width: 100%;
+    justify-content: flex-end;
   }
   
   .prevBtn, .nextBtn {
@@ -211,22 +228,29 @@
 /* 超小屏幕适配 */
 @media (max-width: 360px) {
   .tooltip {
-    width: calc(100vw - 24px);
-    max-width: 220px;
+    max-width: calc(100vw - 24px);
+    min-width: 180px;
     padding: 0.75rem;
   }
   
   .tooltipTitle {
     font-size: 0.85rem;
+    margin-bottom: 0.4rem;
   }
   
   .tooltipDesc {
     font-size: 0.75rem;
     max-height: 60px;
+    margin-bottom: 0.75rem;
   }
   
   .prevBtn, .nextBtn {
     padding: 4px 8px;
     font-size: 0.7rem;
+  }
+  
+  .stepIndicator {
+    gap: 4px;
+    margin-bottom: 0.5rem;
   }
 }
