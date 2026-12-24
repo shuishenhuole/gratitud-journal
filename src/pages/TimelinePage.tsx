@@ -2,7 +2,35 @@ import { useEffect, useState, useMemo } from 'react'
 import { motion } from 'framer-motion'
 import dayjs from 'dayjs'
 import { useGratitudeStore } from '../stores/gratitudeStore'
+import TourGuide from '../components/TourGuide'
 import styles from './TimelinePage.module.css'
+
+const tourSteps = [
+  {
+    target: '[data-tour="header"]',
+    title: '时光回溯',
+    desc: '通过日历视图查看每天的感恩记录，找回那些温暖的瞬间。',
+    placement: 'bottom' as const
+  },
+  {
+    target: '[data-tour="calendar"]',
+    title: '日历视图',
+    desc: '每个月以日历形式展示，有记录的日期会显示光点标记。',
+    placement: 'bottom' as const
+  },
+  {
+    target: '[data-tour="nav"]',
+    title: '月份切换',
+    desc: '点击左右箭头可以切换月份，查看不同时期的感恩记录。',
+    placement: 'bottom' as const
+  },
+  {
+    target: '[data-tour="day"]',
+    title: '点击日期',
+    desc: '点击任意日期查看当天的感恩内容，有光点的日期表示当天有记录。',
+    placement: 'right' as const
+  }
+]
 
 function TimelinePage() {
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
@@ -58,8 +86,11 @@ function TimelinePage() {
 
   return (
     <div className={styles.container}>
+      <TourGuide tourKey="timeline" steps={tourSteps} />
+
       <motion.div
         className={styles.header}
+        data-tour="header"
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
       >
@@ -70,11 +101,12 @@ function TimelinePage() {
       {/* 日历 */}
       <motion.div
         className={styles.calendar}
+        data-tour="calendar"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
       >
-        <div className={styles.calendarHeader}>
+        <div className={styles.calendarHeader} data-tour="nav">
           <button className={styles.navBtn} onClick={goToPrevMonth}>←</button>
           <h2 className={styles.monthTitle}>
             {currentMonth.format('YYYY年MM月')}
@@ -89,10 +121,13 @@ function TimelinePage() {
         </div>
 
         <div className={styles.days}>
-          {calendarDays.map((item, index) => (
+          {calendarDays.map((item, index) => {
+            const isFirstEntry = item.hasEntry && !calendarDays.slice(0, index).some(d => d.hasEntry)
+            return (
             <div
               key={index}
               className={`${styles.day} ${!item.isCurrentMonth ? styles.empty : ''} ${item.hasEntry ? styles.hasEntry : ''} ${selectedDate === item.date ? styles.selected : ''}`}
+              data-tour={isFirstEntry ? 'day' : undefined}
               onClick={() => item.isCurrentMonth && setSelectedDate(item.date)}
             >
               {item.isCurrentMonth && (
@@ -102,7 +137,8 @@ function TimelinePage() {
                 </>
               )}
             </div>
-          ))}
+            )
+          })}
         </div>
       </motion.div>
 

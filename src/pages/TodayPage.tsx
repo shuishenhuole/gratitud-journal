@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useGratitudeStore } from '../stores/gratitudeStore'
+import TourGuide from '../components/TourGuide'
 import styles from './TodayPage.module.css'
 
 const prompts = [
@@ -9,6 +10,39 @@ const prompts = [
   '今天谁让你感到被关心？',
   '今天有什么值得记住的美好瞬间？',
   '今天生活给了你什么小礼物？'
+]
+
+const tourSteps = [
+  {
+    target: '[data-tour="streak"]',
+    title: '连续记录天数',
+    desc: '这里显示你连续记录感恩的天数，坚持每天记录，看着数字增长吧！',
+    placement: 'bottom' as const
+  },
+  {
+    target: '[data-tour="prompt"]',
+    title: '每日引导语',
+    desc: '每天会给你不同的引导语，帮助你找到今天值得感恩的事。',
+    placement: 'bottom' as const
+  },
+  {
+    target: '[data-tour="editor"]',
+    title: '记录你的感恩',
+    desc: '在这里写下今天让你感到温暖的事，不需要很长，几句话就很好。',
+    placement: 'top' as const
+  },
+  {
+    target: '[data-tour="tags"]',
+    title: '添加标签',
+    desc: '给这条感恩添加标签，方便以后按主题回顾，比如 #家人 #工作 #日常。',
+    placement: 'top' as const
+  },
+  {
+    target: '[data-tour="submit"]',
+    title: '记录这束光',
+    desc: '写好后点击这里，这条感恩就会成为你光墙上的一束光！',
+    placement: 'top' as const
+  }
 ]
 
 function TodayPage() {
@@ -79,10 +113,14 @@ function TodayPage() {
 
   return (
     <div className={styles.container}>
+      {/* 漫游引导 */}
+      <TourGuide tourKey="today" steps={tourSteps} />
+
       {/* 连续天数 */}
       {streak > 0 && (
         <motion.div
           className={styles.streak}
+          data-tour="streak"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3 }}
@@ -95,6 +133,7 @@ function TodayPage() {
       {/* 引导语 */}
       <motion.div
         className={styles.prompt}
+        data-tour="prompt"
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
@@ -105,6 +144,7 @@ function TodayPage() {
       {/* 编辑器 */}
       <motion.div
         className={styles.editor}
+        data-tour="editor"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
@@ -118,7 +158,7 @@ function TodayPage() {
         />
 
         {/* 标签输入 */}
-        <div className={styles.tagSection}>
+        <div className={styles.tagSection} data-tour="tags">
           <div className={styles.tagInputWrapper}>
             <input
               type="text"
@@ -147,6 +187,7 @@ function TodayPage() {
         {/* 提交按钮 */}
         <motion.button
           className={styles.submitBtn}
+          data-tour="submit"
           onClick={handleSubmit}
           disabled={!content.trim()}
           whileHover={{ scale: 1.02 }}

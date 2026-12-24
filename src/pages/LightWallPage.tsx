@@ -2,8 +2,30 @@ import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useGratitudeStore } from '../stores/gratitudeStore'
 import LightCard from '../components/LightCard'
+import TourGuide from '../components/TourGuide'
 import type { GratitudeEntry } from '../utils/db'
 import styles from './LightWallPage.module.css'
+
+const tourSteps = [
+  {
+    target: '[data-tour="header"]',
+    title: '我的光墙',
+    desc: '这里展示你记录的所有感恩瞬间，每一条都是一束温暖的光。',
+    placement: 'bottom' as const
+  },
+  {
+    target: '[data-tour="grid"]',
+    title: '光墙卡片',
+    desc: '每条感恩以卡片形式展示，鼠标悬停会有光晕效果，点击查看详细内容。',
+    placement: 'top' as const
+  },
+  {
+    target: '[data-tour="card"]',
+    title: '查看详情',
+    desc: '点击任意卡片可以查看完整的感恩内容和标签。',
+    placement: 'right' as const
+  }
+]
 
 function LightWallPage() {
   const [selectedEntry, setSelectedEntry] = useState<GratitudeEntry | null>(null)
@@ -15,8 +37,11 @@ function LightWallPage() {
 
   return (
     <div className={styles.container}>
+      <TourGuide tourKey="light-wall" steps={tourSteps} />
+
       <motion.div
         className={styles.header}
+        data-tour="header"
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
       >
@@ -35,7 +60,7 @@ function LightWallPage() {
           <p className={styles.emptyText}>还没有光芒，去记录今天的第一束光吧</p>
         </motion.div>
       ) : (
-        <motion.div className={styles.grid} layout>
+        <motion.div className={styles.grid} data-tour="grid" layout>
           <AnimatePresence>
             {entries.map((entry, index) => (
               <motion.div
@@ -44,10 +69,12 @@ function LightWallPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.05 }}
               >
-                <LightCard
-                  entry={entry}
-                  onClick={() => setSelectedEntry(entry)}
-                />
+                <div data-tour={index === 0 ? 'card' : undefined}>
+                  <LightCard
+                    entry={entry}
+                    onClick={() => setSelectedEntry(entry)}
+                  />
+                </div>
               </motion.div>
             ))}
           </AnimatePresence>

@@ -1,0 +1,185 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: auto;
+}
+
+/* 遮罩层 */
+.mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(61, 50, 38, 0.6);
+  backdrop-filter: blur(2px);
+}
+
+.hole {
+  position: absolute;
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 0 9999px rgba(61, 50, 38, 0.6);
+  pointer-events: none;
+}
+
+/* 高亮边框 */
+.highlight {
+  position: absolute;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--color-warm-yellow);
+  box-shadow: 0 0 20px rgba(255, 217, 125, 0.4);
+  pointer-events: none;
+  animation: pulse-border 2s ease-in-out infinite;
+}
+
+@keyframes pulse-border {
+  0%, 100% { box-shadow: 0 0 20px rgba(255, 217, 125, 0.4); }
+  50% { box-shadow: 0 0 30px rgba(255, 217, 125, 0.6); }
+}
+
+/* 气泡 */
+.tooltip {
+  position: absolute;
+  background: var(--color-card-bg);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.5rem;
+  width: 280px;
+  box-shadow: 0 8px 32px rgba(139, 105, 20, 0.15);
+  z-index: 10;
+}
+
+/* 箭头 */
+.tooltip::before {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: var(--color-card-bg);
+  transform: rotate(45deg);
+  box-shadow: -2px -2px 4px rgba(139, 105, 20, 0.05);
+}
+
+.arrowTop::before {
+  top: -6px;
+  left: 50%;
+  margin-left: -6px;
+}
+
+.arrowBottom::before {
+  bottom: -6px;
+  left: 50%;
+  margin-left: -6px;
+}
+
+.arrowLeft::before {
+  left: -6px;
+  top: 50%;
+  margin-top: -6px;
+}
+
+.arrowRight::before {
+  right: -6px;
+  top: 50%;
+  margin-top: -6px;
+}
+
+/* 步骤指示器 */
+.stepIndicator {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 0.75rem;
+}
+
+.stepDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-cream-dark);
+  transition: all var(--transition-fast);
+}
+
+.stepDotActive {
+  background: var(--color-warm-orange);
+  width: 16px;
+  border-radius: 3px;
+}
+
+.stepDotDone {
+  background: var(--color-warm-yellow);
+}
+
+.tooltipTitle {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  color: var(--color-warm-brown);
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.tooltipDesc {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.tooltipActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.skipBtn {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  padding: 4px 8px;
+  transition: color var(--transition-fast);
+}
+
+.skipBtn:hover {
+  color: var(--color-text-secondary);
+}
+
+.navBtns {
+  display: flex;
+  gap: 8px;
+}
+
+.prevBtn, .nextBtn {
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+}
+
+.prevBtn {
+  color: var(--color-text-secondary);
+  background: var(--color-cream);
+}
+
+.prevBtn:hover {
+  background: var(--color-cream-dark);
+}
+
+.nextBtn {
+  color: white;
+  background: linear-gradient(135deg, var(--color-warm-yellow), var(--color-warm-orange));
+  font-weight: 500;
+}
+
+.nextBtn:hover {
+  box-shadow: 0 2px 8px rgba(244, 162, 97, 0.3);
+}
+
+@media (max-width: 480px) {
+  .tooltip {
+    width: 240px;
+    padding: 1rem 1.25rem;
+  }
+  
+  .tooltipTitle {
+    font-size: 0.9rem;
+  }
+  
+  .tooltipDesc {
+    font-size: 0.8rem;
+  }
+}
