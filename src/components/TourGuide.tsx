@@ -167,6 +167,14 @@ function TourGuide({ tourKey, steps, onComplete }: TourGuideProps) {
     onComplete?.()
   }
 
+  const skipAll = () => {
+    // 跳过所有导航
+    const tourKeys = ['today', 'light-wall', 'timeline', 'stats']
+    tourKeys.forEach(key => localStorage.setItem(`tour-${key}`, 'true'))
+    setActive(false)
+    onComplete?.()
+  }
+
   const next = () => {
     if (current < steps.length - 1) {
       setDirection(1)
@@ -289,6 +297,9 @@ function TourGuide({ tourKey, steps, onComplete }: TourGuideProps) {
           <div className={styles.tooltipActions}>
             <button className={styles.skipBtn} onClick={finish}>
               {t('common.skip')}
+            </button>
+            <button className={styles.skipAllBtn} onClick={skipAll}>
+              {t('common.skipAll')}
             </button>
             <div className={styles.navBtns}>
               {current > 0 && (

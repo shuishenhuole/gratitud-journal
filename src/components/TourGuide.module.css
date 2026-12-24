@@ -140,6 +140,21 @@
   color: var(--color-text-secondary);
 }
 
+.skipAllBtn {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  padding: 4px 8px;
+  margin-left: 4px;
+  transition: all var(--transition-fast);
+  border: 1px solid var(--color-cream-dark);
+  border-radius: var(--radius-sm);
+}
+
+.skipAllBtn:hover {
+  color: var(--color-warm-orange);
+  border-color: var(--color-warm-orange);
+}
+
 .navBtns {
   display: flex;
   gap: 8px;
