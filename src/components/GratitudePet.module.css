@@ -1,0 +1,118 @@
+.petContainer {
+  position: fixed;
+  z-index: 1000;
+  cursor: grab;
+  user-select: none;
+}
+
+.petContainer:active {
+  cursor: grabbing;
+}
+
+.messageBubble {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--color-card-bg);
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  font-size: 0.9rem;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.messageBubble::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 8px solid transparent;
+  border-top-color: var(--color-card-bg);
+}
+
+.pet {
+  position: relative;
+  width: 80px;
+  height: 80px;
+}
+
+.petBody {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.petGlow {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 217, 125, 0.6) 0%,
+    rgba(244, 162, 97, 0.3) 50%,
+    transparent 70%
+  );
+  animation: glow-pulse 3s ease-in-out infinite;
+}
+
+@keyframes glow-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+.petFace {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(135deg, var(--color-warm-yellow), var(--color-warm-orange));
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgba(244, 162, 97, 0.3);
+  z-index: 1;
+}
+
+.petEye {
+  width: 6px;
+  height: 6px;
+  background: var(--color-text-primary);
+  border-radius: 50%;
+  position: relative;
+}
+
+.petEye::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 2px;
+  height: 2px;
+  background: white;
+  border-radius: 50%;
+}
+
+.petMouth {
+  width: 12px;
+  height: 6px;
+  border: 2px solid var(--color-text-primary);
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+  margin-top: -2px;
+}

@@ -1,19 +1,21 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { exportMarkdownFile, exportJSONFile } from '../utils/export'
+import { exportMarkdownFile, exportJSONFile, exportPDFFile } from '../utils/export'
 import styles from './ExportPanel.module.css'
 
 function ExportPanel() {
   const [expanded, setExpanded] = useState(false)
   const [exporting, setExporting] = useState<string | null>(null)
 
-  const handleExport = async (type: 'markdown' | 'json') => {
+  const handleExport = async (type: 'markdown' | 'json' | 'pdf') => {
     setExporting(type)
     try {
       if (type === 'markdown') {
         await exportMarkdownFile()
-      } else {
+      } else if (type === 'json') {
         await exportJSONFile()
+      } else {
+        await exportPDFFile()
       }
     } catch (error) {
       console.error('导出失败:', error)
@@ -58,6 +60,23 @@ function ExportPanel() {
                 <span className={styles.optionDesc}>适合阅读和打印</span>
               </div>
               {exporting === 'markdown' && (
+                <div className={styles.loading} />
+              )}
+            </button>
+
+            <button
+              className={styles.option}
+              onClick={() => handleExport('pdf')}
+              disabled={exporting !== null}
+            >
+              <div className={styles.optionIcon}>
+                <div className={styles.pdfIcon} />
+              </div>
+              <div className={styles.optionContent}>
+                <span className={styles.optionTitle}>PDF 格式</span>
+                <span className={styles.optionDesc}>适合存档和分享</span>
+              </div>
+              {exporting === 'pdf' && (
                 <div className={styles.loading} />
               )}
             </button>

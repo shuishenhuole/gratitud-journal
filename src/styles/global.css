@@ -34,6 +34,21 @@
   --transition-slow: 500ms ease;
 }
 
+/* 暗色主题 */
+[data-theme="dark"] {
+  --color-cream: #1A1614;
+  --color-cream-dark: #2A2420;
+  --color-warm-yellow: #D4A84A;
+  --color-warm-orange: #C8854A;
+  --color-warm-brown: #E8D5A8;
+  --color-text-primary: #E8E0D5;
+  --color-text-secondary: #B8A898;
+  --color-text-muted: #8A7A6A;
+  --color-card-bg: #2A2420;
+  --color-card-shadow: rgba(0, 0, 0, 0.3);
+  --color-glow: rgba(212, 168, 74, 0.4);
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -44,6 +59,7 @@ html {
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  cursor: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="%23FFD97D" opacity="0.6"/><circle cx="12" cy="12" r="4" fill="%23F4A261"/></svg>') 12 12, auto;
 }
 
 body {
@@ -54,6 +70,14 @@ body {
   min-height: 100vh;
   /* 微噪点纹理背景 */
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+}
+
+a, button {
+  cursor: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="%23F4A261" opacity="0.8"/><circle cx="12" cy="12" r="5" fill="%23FFD97D"/></svg>') 12 12, pointer;
+}
+
+input, textarea {
+  cursor: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="%23FFD97D" opacity="0.6"/><circle cx="12" cy="12" r="4" fill="%23F4A261"/></svg>') 12 12, text;
 }
 
 h1, h2, h3, h4, h5, h6 {

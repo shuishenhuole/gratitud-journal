@@ -15,6 +15,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  transition: background var(--transition-normal), border-color var(--transition-normal);
+}
+
+:global([data-theme="dark"]) .nav {
+  background: rgba(26, 22, 20, 0.95);
+  border-bottom-color: rgba(212, 168, 74, 0.15);
 }
 
 .logo {
@@ -30,6 +36,11 @@
   border-radius: 50%;
   background: linear-gradient(135deg, var(--color-warm-yellow), var(--color-warm-orange));
   box-shadow: 0 0 12px rgba(255, 217, 125, 0.5);
+  transition: box-shadow var(--transition-normal);
+}
+
+:global([data-theme="dark"]) .logoDot {
+  box-shadow: 0 0 12px rgba(212, 168, 74, 0.4);
 }
 
 .logoText {
@@ -64,6 +75,14 @@
   background: var(--color-warm-yellow);
   color: var(--color-warm-brown);
   font-weight: 500;
+  box-shadow: 0 2px 8px rgba(255, 217, 125, 0.3);
+  transition: all var(--transition-fast);
+}
+
+:global([data-theme="dark"]) .navLink.active {
+  background: var(--color-warm-yellow);
+  color: #1A1614;
+  box-shadow: 0 2px 8px rgba(212, 168, 74, 0.4);
 }
 
 /* 导航标记 - 纯 CSS 几何图形 */
@@ -96,6 +115,54 @@
   border-left: 5px solid transparent;
   border-right: 5px solid transparent;
   border-bottom: 10px solid var(--color-warm-orange);
+}
+
+/* 控制按钮 */
+.controls {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: 1rem;
+}
+
+.controlBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-cream-dark);
+  transition: all var(--transition-fast);
+}
+
+.controlBtn:hover {
+  background: var(--color-warm-yellow);
+  transform: scale(1.05);
+}
+
+.themeIcon {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-warm-orange);
+  position: relative;
+  transition: all var(--transition-normal);
+}
+
+.themeIcon.sun {
+  background: var(--color-warm-yellow);
+  box-shadow: 0 0 8px var(--color-warm-yellow);
+}
+
+.themeIcon.moon {
+  background: var(--color-text-secondary);
+  box-shadow: inset -4px -2px 0 var(--color-cream-dark);
+}
+
+.langIcon {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-warm-brown);
 }
 
 .main {

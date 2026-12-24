@@ -122,7 +122,7 @@ function StepVisual({ visual, isActive }: { visual: Step['visual']; isActive: bo
               style={{ 
                 '--angle': `${i * 45}deg`,
                 '--delay': `${i * 0.1}s`
-              } as React.CSSProperties}
+              } as any}
               animate={{ 
                 rotate: 360,
                 opacity: isActive ? [0.3, 1, 0.3] : 0.3
@@ -211,7 +211,7 @@ function StepVisual({ visual, isActive }: { visual: Step['visual']; isActive: bo
                 style={{
                   '--row': Math.floor(i / 4),
                   '--col': i % 4
-                } as React.CSSProperties}
+                } as any}
               />
             ))}
           </div>

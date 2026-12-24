@@ -1,21 +1,27 @@
 import { Outlet, NavLink } from 'react-router-dom'
 import { motion } from 'framer-motion'
+import GratitudePet from './GratitudePet'
+import { useTheme } from '../contexts/ThemeContext'
+import { useLanguage } from '../contexts/LanguageContext'
 import styles from './Layout.module.css'
 
-const navItems = [
-  { path: '/today', label: '今日感恩', marker: 'sun' },
-  { path: '/light-wall', label: '光墙', marker: 'wall' },
-  { path: '/timeline', label: '时光回溯', marker: 'cal' },
-  { path: '/stats', label: '我的数据', marker: 'chart' }
-]
-
 function Layout() {
+  const { theme, toggleTheme } = useTheme()
+  const { language, toggleLanguage, t } = useLanguage()
+
+  const navItems = [
+    { path: '/today', label: t('nav.today'), marker: 'sun' },
+    { path: '/light-wall', label: t('nav.lightWall'), marker: 'wall' },
+    { path: '/timeline', label: t('nav.timeline'), marker: 'cal' },
+    { path: '/stats', label: t('nav.stats'), marker: 'chart' }
+  ]
+
   return (
     <div className={styles.layout}>
       <nav className={styles.nav}>
         <NavLink to="/today" className={styles.logo}>
           <span className={styles.logoDot} />
-          <span className={styles.logoText}>每日一光</span>
+          <span className={styles.logoText}>{language === 'zh' ? '每日一光' : 'Daily Light'}</span>
         </NavLink>
         <div className={styles.navLinks}>
           {navItems.map(item => (
@@ -32,6 +38,22 @@ function Layout() {
             </NavLink>
           ))}
         </div>
+        <div className={styles.controls}>
+          <button 
+            className={styles.controlBtn}
+            onClick={toggleTheme}
+            title={language === 'zh' ? '切换主题' : 'Toggle theme'}
+          >
+            <span className={`${styles.themeIcon} ${theme === 'dark' ? styles.moon : styles.sun}`} />
+          </button>
+          <button 
+            className={styles.controlBtn}
+            onClick={toggleLanguage}
+            title="Switch language"
+          >
+            <span className={styles.langIcon}>{language === 'zh' ? 'EN' : '中'}</span>
+          </button>
+        </div>
       </nav>
       
       <main className={styles.main}>
@@ -43,6 +65,9 @@ function Layout() {
           <Outlet />
         </motion.div>
       </main>
+
+      {/* 感恩小宠物 */}
+      <GratitudePet />
     </div>
   )
 }

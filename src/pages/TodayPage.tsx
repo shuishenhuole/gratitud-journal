@@ -1,8 +1,12 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import dayjs from 'dayjs'
+import 'dayjs/locale/zh-cn'
 import { useGratitudeStore } from '../stores/gratitudeStore'
 import TourGuide from '../components/TourGuide'
 import styles from './TodayPage.module.css'
+
+dayjs.locale('zh-cn')
 
 const prompts = [
   '今天有什么让你感到温暖的？',
@@ -23,6 +27,12 @@ const tourSteps = [
     target: '[data-tour="prompt"]',
     title: '每日引导语',
     desc: '每天会给你不同的引导语，帮助你找到今天值得感恩的事。',
+    placement: 'bottom' as const
+  },
+  {
+    target: '[data-tour="today-list"]',
+    title: '今日光芒',
+    desc: '这里展示你今天记录的所有感恩，可以随时添加更多。',
     placement: 'bottom' as const
   },
   {
@@ -49,15 +59,29 @@ function TodayPage() {
   const [content, setContent] = useState('')
   const [tagInput, setTagInput] = useState('')
   const [tags, setTags] = useState<string[]>([])
+  const [mood, setMood] = useState<string>('')
   const [submitted, setSubmitted] = useState(false)
-  const [prompt] = useState(() => prompts[Math.floor(Math.random() * prompts.length)])
+  const [showTemplates, setShowTemplates] = useState(false)
+  const [dailyPrompt] = useState(() => prompts[Math.floor(Math.random() * prompts.length)])
 
-  const { todayEntry, addEntry, streak, loadTodayEntry, calculateStreak } = useGratitudeStore()
+  const { 
+    todayEntries, addEntry, deleteEntry, streak, loadTodayEntries, calculateStreak,
+    templates, loadTemplates, addTemplate, deleteTemplate, moodTags
+  } = useGratitudeStore()
 
   useEffect(() => {
-    loadTodayEntry()
+    loadTodayEntries()
     calculateStreak()
-  }, [loadTodayEntry, calculateStreak])
+    loadTemplates()
+  }, [loadTodayEntries, calculateStreak, loadTemplates])
+
+  // 自动生成上下文
+  const generateContext = () => {
+    const now = dayjs()
+    const weekday = now.format('dddd')
+    const dateStr = now.format('MM月DD日')
+    return `${dateStr} ${weekday}`
+  }
 
   const handleAddTag = () => {
     const tag = tagInput.trim()
@@ -73,11 +97,13 @@ function TodayPage() {
 
   const handleSubmit = async () => {
     if (!content.trim()) return
-    await addEntry(content.trim(), tags)
+    const context = generateContext()
+    await addEntry(content.trim(), tags, mood || undefined, context)
     setSubmitted(true)
-    setTimeout(() => setSubmitted(false), 3000)
+    setTimeout(() => setSubmitted(false), 2000)
     setContent('')
     setTags([])
+    setMood('')
   }
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -87,28 +113,22 @@ function TodayPage() {
     }
   }
 
-  if (todayEntry && !submitted) {
-    return (
-      <div className={styles.container}>
-        <motion.div
-          className={styles.doneCard}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          <div className={styles.doneIcon}>🌟</div>
-          <h2 className={styles.doneTitle}>今天的光已经记录</h2>
-          <p className={styles.doneContent}>{todayEntry.content}</p>
-          {todayEntry.tags.length > 0 && (
-            <div className={styles.doneTags}>
-              {todayEntry.tags.map(tag => (
-                <span key={tag} className={styles.tag}>#{tag}</span>
-              ))}
-            </div>
-          )}
-          <p className={styles.doneHint}>明天再来收集新的光芒吧</p>
-        </motion.div>
-      </div>
-    )
+  const handleDelete = async (id: number) => {
+    await deleteEntry(id)
+  }
+
+  const handleUseTemplate = (template: { content: string; tags: string[] }) => {
+    setContent(template.content)
+    setTags(template.tags)
+    setShowTemplates(false)
+  }
+
+  const handleSaveTemplate = () => {
+    if (!content.trim()) return
+    const name = prompt('给模板起个名字：')
+    if (name) {
+      addTemplate(name, content, tags)
+    }
   }
 
   return (
@@ -138,8 +158,64 @@ function TodayPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
       >
-        <p className={styles.promptText}>{prompt}</p>
+        <p className={styles.promptText}>{dailyPrompt}</p>
       </motion.div>
+
+      {/* 今日已有记录 */}
+      {todayEntries.length > 0 && (
+        <motion.div
+          className={styles.todayList}
+          data-tour="today-list"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15 }}
+        >
+          <h3 className={styles.todayListTitle}>
+            今日光芒
+            <span className={styles.todayCount}>{todayEntries.length}</span>
+          </h3>
+          <AnimatePresence>
+            {todayEntries.map((entry, index) => (
+              <motion.div
+                key={entry.id}
+                className={styles.todayEntry}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 20 }}
+                transition={{ delay: index * 0.05 }}
+              >
+                <div className={styles.todayEntryDot} />
+                <div className={styles.todayEntryContent}>
+                  {entry.context && (
+                    <div className={styles.todayEntryContext}>{entry.context}</div>
+                  )}
+                  <p className={styles.todayEntryText}>{entry.content}</p>
+                  {entry.mood && (
+                    <span className={styles.todayEntryMood}>{entry.mood}</span>
+                  )}
+                  {entry.tags.length > 0 && (
+                    <div className={styles.todayEntryTags}>
+                      {entry.tags.map(tag => (
+                        <span key={tag} className={styles.tag}>#{tag}</span>
+                      ))}
+                    </div>
+                  )}
+                  <span className={styles.todayEntryTime}>
+                    {new Date(entry.createdAt).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                </div>
+                <button
+                  className={styles.todayEntryDelete}
+                  onClick={() => entry.id && handleDelete(entry.id)}
+                  title="删除"
+                >
+                  ×
+                </button>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
+      )}
 
       {/* 编辑器 */}
       <motion.div
@@ -149,12 +225,95 @@ function TodayPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
       >
+        {/* 模板按钮 */}
+        <div className={styles.templateBar}>
+          <button
+            className={styles.templateBtn}
+            onClick={() => setShowTemplates(!showTemplates)}
+          >
+            使用模板
+          </button>
+          {content.trim() && (
+            <button
+              className={styles.templateBtn}
+              onClick={handleSaveTemplate}
+            >
+              保存为模板
+            </button>
+          )}
+        </div>
+
+        {/* 模板列表 */}
+        <AnimatePresence>
+          {showTemplates && templates.length > 0 && (
+            <motion.div
+              className={styles.templateList}
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+            >
+              {templates.map(template => (
+                <div key={template.id} className={styles.templateItem}>
+                  <div className={styles.templateItemContent}>
+                    <strong>{template.name}</strong>
+                    <p>{template.content}</p>
+                    {template.tags.length > 0 && (
+                      <div className={styles.templateItemTags}>
+                        {template.tags.map(tag => (
+                          <span key={tag} className={styles.tag}>#{tag}</span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div className={styles.templateItemActions}>
+                    <button
+                      className={styles.templateUseBtn}
+                      onClick={() => handleUseTemplate(template)}
+                    >
+                      使用
+                    </button>
+                    <button
+                      className={styles.templateDeleteBtn}
+                      onClick={() => deleteTemplate(template.id)}
+                    >
+                      ×
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* 情绪标签选择 */}
+        <div className={styles.moodSection}>
+          <span className={styles.moodLabel}>此刻心情：</span>
+          <div className={styles.moodTags}>
+            {moodTags.map(moodTag => (
+              <button
+                key={moodTag}
+                className={`${styles.moodTag} ${mood === moodTag ? styles.moodTagActive : ''}`}
+                onClick={() => setMood(mood === moodTag ? '' : moodTag)}
+              >
+                {moodTag}
+              </button>
+            ))}
+            <input
+              type="text"
+              className={styles.moodCustomInput}
+              placeholder="自定义心情..."
+              value={mood && !moodTags.includes(mood) ? mood : ''}
+              onChange={(e) => setMood(e.target.value)}
+            />
+          </div>
+        </div>
+
         <textarea
           className={styles.textarea}
           placeholder="写下今天让你感恩的事..."
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          rows={5}
+          rows={4}
         />
 
         {/* 标签输入 */}
@@ -193,7 +352,6 @@ function TodayPage() {
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
         >
-          <span className={styles.submitIcon}>☀️</span>
           记录这束光
         </motion.button>
       </motion.div>

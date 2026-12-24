@@ -8,18 +8,27 @@ interface ReminderSettings {
   message: string
 }
 
+interface Template {
+  id: string
+  name: string
+  content: string
+  tags: string[]
+}
+
 interface GratitudeState {
   entries: GratitudeEntry[]
-  todayEntry: GratitudeEntry | null
+  todayEntries: GratitudeEntry[]
   loading: boolean
   streak: number
   totalDays: number
   reminder: ReminderSettings
+  templates: Template[]
+  moodTags: string[] // 情绪标签列表
 
   // Actions
   loadEntries: () => Promise<void>
-  loadTodayEntry: () => Promise<void>
-  addEntry: (content: string, tags: string[], imageUrl?: string) => Promise<void>
+  loadTodayEntries: () => Promise<void>
+  addEntry: (content: string, tags: string[], mood?: string, context?: string, imageUrl?: string) => Promise<void>
   deleteEntry: (id: number) => Promise<void>
   calculateStreak: () => Promise<void>
 
@@ -36,6 +45,15 @@ interface GratitudeState {
   // 提醒设置
   setReminder: (settings: ReminderSettings) => void
   loadReminder: () => void
+  // 模板管理
+  addTemplate: (name: string, content: string, tags: string[]) => void
+  deleteTemplate: (id: string) => void
+  loadTemplates: () => void
+  // 情绪标签
+  getEntriesByMood: (mood: string) => GratitudeEntry[]
+  getRandomHighlight: () => GratitudeEntry | null
+  // 搜索
+  searchEntries: (keyword: string, dateRange?: { start: string; end: string }) => GratitudeEntry[]
 }
 
 export interface MonthSummary {
@@ -89,7 +107,7 @@ const DEFAULT_MESSAGES = [
 
 export const useGratitudeStore = create<GratitudeState>((set, get) => ({
   entries: [],
-  todayEntry: null,
+  todayEntries: [],
   loading: false,
   streak: 0,
   totalDays: 0,
@@ -98,6 +116,8 @@ export const useGratitudeStore = create<GratitudeState>((set, get) => ({
     time: '21:00',
     message: DEFAULT_MESSAGES[0]
   },
+  templates: [],
+  moodTags: ['治愈', '小确幸', '有人帮我', '感恩', '温暖', '放松', '成就'],
 
   loadEntries: async () => {
     set({ loading: true })
@@ -106,17 +126,19 @@ export const useGratitudeStore = create<GratitudeState>((set, get) => ({
     set({ entries, loading: false, totalDays: uniqueDates.size })
   },
 
-  loadTodayEntry: async () => {
+  loadTodayEntries: async () => {
     const today = getTodayDate()
-    const entry = await db.entries.where('date').equals(today).first()
-    set({ todayEntry: entry || null })
+    const entries = await db.entries.where('date').equals(today).toArray()
+    set({ todayEntries: entries.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()) })
   },
 
-  addEntry: async (content, tags, imageUrl) => {
+  addEntry: async (content, tags, mood, context, imageUrl) => {
     const now = new Date()
     const entry: GratitudeEntry = {
       content,
       tags,
+      mood,
+      context,
       imageUrl,
       createdAt: now,
       date: getTodayDate()
@@ -126,7 +148,7 @@ export const useGratitudeStore = create<GratitudeState>((set, get) => ({
     
     set(state => ({
       entries: [newEntry, ...state.entries],
-      todayEntry: newEntry
+      todayEntries: [newEntry, ...state.todayEntries]
     }))
     
     await get().calculateStreak()
@@ -136,7 +158,7 @@ export const useGratitudeStore = create<GratitudeState>((set, get) => ({
     await db.entries.delete(id)
     set(state => ({
       entries: state.entries.filter(e => e.id !== id),
-      todayEntry: state.todayEntry?.id === id ? null : state.todayEntry
+      todayEntries: state.todayEntries.filter(e => e.id !== id)
     }))
     await get().calculateStreak()
   },
@@ -312,5 +334,74 @@ export const useGratitudeStore = create<GratitudeState>((set, get) => ({
         // ignore
       }
     }
+  },
+
+  // 模板管理
+  addTemplate: (name, content, tags) => {
+    const template: Template = {
+      id: Date.now().toString(),
+      name,
+      content,
+      tags
+    }
+    set(state => ({
+      templates: [...state.templates, template]
+    }))
+    localStorage.setItem('gratitude-templates', JSON.stringify(get().templates))
+  },
+
+  deleteTemplate: (id) => {
+    set(state => ({
+      templates: state.templates.filter(t => t.id !== id)
+    }))
+    localStorage.setItem('gratitude-templates', JSON.stringify(get().templates))
+  },
+
+  loadTemplates: () => {
+    const saved = localStorage.getItem('gratitude-templates')
+    if (saved) {
+      try {
+        set({ templates: JSON.parse(saved) })
+      } catch {
+        // ignore
+      }
+    }
+  },
+
+  // 情绪标签
+  getEntriesByMood: (mood) => {
+    return get().entries.filter(e => e.mood === mood)
+  },
+
+  getRandomHighlight: () => {
+    const entries = get().entries
+    if (entries.length === 0) return null
+    const index = Math.floor(Math.random() * entries.length)
+    return entries[index]
+  },
+
+  // 搜索
+  searchEntries: (keyword, dateRange) => {
+    let results = get().entries
+    
+    // 关键词搜索
+    if (keyword.trim()) {
+      const lowerKeyword = keyword.toLowerCase()
+      results = results.filter(e => 
+        e.content.toLowerCase().includes(lowerKeyword) ||
+        e.tags.some(tag => tag.toLowerCase().includes(lowerKeyword)) ||
+        e.context?.toLowerCase().includes(lowerKeyword)
+      )
+    }
+    
+    // 日期范围筛选
+    if (dateRange) {
+      results = results.filter(e => {
+        const entryDate = e.date
+        return entryDate >= dateRange.start && entryDate <= dateRange.end
+      })
+    }
+    
+    return results
   }
 }))

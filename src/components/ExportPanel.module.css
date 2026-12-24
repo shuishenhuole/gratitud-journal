@@ -145,6 +145,26 @@
   color: var(--color-warm-brown);
 }
 
+/* PDF 图标 */
+.pdfIcon {
+  width: 20px;
+  height: 16px;
+  border: 2px solid var(--color-warm-brown);
+  border-radius: 2px;
+  position: relative;
+}
+
+.pdfIcon::before {
+  content: 'PDF';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 7px;
+  font-weight: 700;
+  color: var(--color-warm-brown);
+}
+
 .optionContent {
   flex: 1;
   display: flex;

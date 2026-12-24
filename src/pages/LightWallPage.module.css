@@ -20,6 +20,225 @@
   font-size: 0.95rem;
 }
 
+/* 搜索与筛选区域 */
+.searchSection {
+  background: var(--color-card-bg);
+  border-radius: var(--radius-xl);
+  padding: 2rem;
+  margin-bottom: 2.5rem;
+  box-shadow: var(--shadow-md);
+  border: 1px solid rgba(255, 217, 125, 0.15);
+  position: relative;
+  overflow: hidden;
+}
+
+.searchSection::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 217, 125, 0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* 搜索框 */
+.searchBox {
+  position: relative;
+  margin-bottom: 1.5rem;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 1rem 3rem 1rem 1.25rem;
+  border: 2px solid rgba(139, 105, 20, 0.1);
+  border-radius: var(--radius-lg);
+  background: var(--color-cream);
+  font-size: 0.95rem;
+  color: var(--color-text-primary);
+  transition: all var(--transition-normal);
+  box-sizing: border-box;
+}
+
+.searchInput:focus {
+  border-color: var(--color-warm-yellow);
+  background: var(--color-card-bg);
+  box-shadow: 0 0 0 4px rgba(255, 217, 125, 0.15), 0 4px 12px rgba(244, 162, 97, 0.1);
+}
+
+.searchInput::placeholder {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.searchClear {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(139, 105, 20, 0.08);
+  color: var(--color-text-muted);
+  font-size: 1.3rem;
+  line-height: 1;
+  transition: all var(--transition-fast);
+}
+
+.searchClear:hover {
+  background: var(--color-warm-orange);
+  color: white;
+  transform: translateY(-50%) scale(1.1);
+}
+
+/* 日期范围 */
+.dateRange {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  padding: 1rem;
+  background: rgba(255, 217, 125, 0.05);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 217, 125, 0.1);
+}
+
+.dateInput {
+  padding: 0.6rem 0.9rem;
+  border: 1.5px solid rgba(139, 105, 20, 0.12);
+  border-radius: var(--radius-md);
+  background: var(--color-card-bg);
+  font-size: 0.85rem;
+  color: var(--color-text-primary);
+  transition: all var(--transition-fast);
+  flex: 1;
+  min-width: 140px;
+}
+
+.dateInput:focus {
+  border-color: var(--color-warm-yellow);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 217, 125, 0.12);
+}
+
+.dateSeparator {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.dateClear {
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-md);
+  background: rgba(244, 162, 97, 0.12);
+  color: var(--color-warm-orange);
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.dateClear:hover {
+  background: var(--color-warm-orange);
+  color: white;
+  transform: translateY(-1px);
+}
+
+/* 情绪标签筛选 */
+.moodFilter {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.moodLabel {
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.moodTags {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.moodTag {
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+  background: var(--color-cream);
+  color: var(--color-text-secondary);
+  transition: all var(--transition-fast);
+  border: 1.5px solid transparent;
+  position: relative;
+  overflow: hidden;
+}
+
+.moodTag::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--color-warm-yellow), var(--color-warm-orange));
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.moodTag:hover {
+  background: var(--color-cream-dark);
+  border-color: rgba(255, 217, 125, 0.3);
+  transform: translateY(-1px);
+}
+
+.moodTagActive {
+  color: white;
+  background: linear-gradient(135deg, var(--color-warm-yellow), var(--color-warm-orange));
+  border-color: transparent;
+  box-shadow: 0 2px 8px rgba(244, 162, 97, 0.3);
+  transform: translateY(-1px);
+}
+
+.moodTagActive:hover {
+  box-shadow: 0 4px 12px rgba(244, 162, 97, 0.4);
+}
+
+/* 筛选结果统计 */
+.filterResult {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(139, 105, 20, 0.08);
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.resultCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 0.5rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--color-warm-yellow), var(--color-warm-orange));
+  color: white;
+  font-size: 0.8rem;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(244, 162, 97, 0.25);
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));

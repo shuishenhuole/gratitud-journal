@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { motion } from 'framer-motion'
 import dayjs from 'dayjs'
 import { useGratitudeStore } from '../stores/gratitudeStore'
+import { useLanguage } from '../contexts/LanguageContext'
 import TourGuide from '../components/TourGuide'
 import ExportPanel from '../components/ExportPanel'
 import styles from './StatsPage.module.css'
@@ -35,6 +36,7 @@ const tourSteps = [
 
 function StatsPage() {
   const { entries, streak, loadEntries, calculateStreak } = useGratitudeStore()
+  const { t } = useLanguage()
 
   useEffect(() => {
     loadEntries()
@@ -107,8 +109,8 @@ function StatsPage() {
         animate={{ opacity: 1, y: 0 }}
       >
         <div>
-          <h1 className={styles.title}>我的数据</h1>
-          <p className={styles.subtitle}>记录成长的轨迹</p>
+          <h1 className={styles.title}>{t('stats.title')}</h1>
+          <p className={styles.subtitle}>{t('stats.subtitle')}</p>
         </div>
         <ExportPanel />
       </motion.div>
@@ -121,9 +123,9 @@ function StatsPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
         >
-          <div className={styles.statIcon}>🔥</div>
+          <div className={styles.statIcon} />
           <div className={styles.statValue}>{streak}</div>
-          <div className={styles.statLabel}>连续天数</div>
+          <div className={styles.statLabel}>{t('stats.currentStreak')}</div>
         </motion.div>
 
         <motion.div
@@ -132,9 +134,9 @@ function StatsPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
         >
-          <div className={styles.statIcon}>✨</div>
+          <div className={styles.statIcon} />
           <div className={styles.statValue}>{stats.total}</div>
-          <div className={styles.statLabel}>总记录数</div>
+          <div className={styles.statLabel}>{t('stats.totalEntries')}</div>
         </motion.div>
 
         <motion.div
@@ -143,9 +145,9 @@ function StatsPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
         >
-          <div className={styles.statIcon}>📅</div>
+          <div className={styles.statIcon} />
           <div className={styles.statValue}>{stats.thisMonth}</div>
-          <div className={styles.statLabel}>本月记录</div>
+          <div className={styles.statLabel}>{t('stats.thisMonth')}</div>
         </motion.div>
 
         <motion.div
@@ -154,9 +156,9 @@ function StatsPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
         >
-          <div className={styles.statIcon}>🌟</div>
+          <div className={styles.statIcon} />
           <div className={styles.statValue}>{stats.thisYear}</div>
-          <div className={styles.statLabel}>本年记录</div>
+          <div className={styles.statLabel}>{t('stats.thisYear')}</div>
         </motion.div>
       </div>
 
@@ -168,7 +170,7 @@ function StatsPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.5 }}
       >
-        <h2 className={styles.sectionTitle}>最近 12 周</h2>
+        <h2 className={styles.sectionTitle}>{t('stats.recent12Weeks')}</h2>
         <div className={styles.heatmapGrid}>
           {heatmapData.map((week, weekIndex) => (
             <div key={weekIndex} className={styles.heatmapWeek}>
@@ -177,19 +179,19 @@ function StatsPage() {
                   key={`${weekIndex}-${dayIndex}`}
                   className={styles.heatmapCell}
                   style={{ backgroundColor: getHeatmapColor(day.count) }}
-                  title={`${day.date}: ${day.count} 条记录`}
+                  title={`${day.date}: ${day.count} ${t('stats.entries')}`}
                 />
               ))}
             </div>
           ))}
         </div>
         <div className={styles.heatmapLegend}>
-          <span>少</span>
+          <span>{t('stats.less')}</span>
           <div className={styles.legendCell} style={{ backgroundColor: 'var(--color-cream-dark)' }} />
           <div className={styles.legendCell} style={{ backgroundColor: 'rgba(255, 217, 125, 0.4)' }} />
           <div className={styles.legendCell} style={{ backgroundColor: 'rgba(255, 217, 125, 0.7)' }} />
           <div className={styles.legendCell} style={{ backgroundColor: 'var(--color-warm-orange)' }} />
-          <span>多</span>
+          <span>{t('stats.more')}</span>
         </div>
       </motion.div>
 
@@ -202,7 +204,7 @@ function StatsPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6 }}
         >
-          <h2 className={styles.sectionTitle}>热门标签</h2>
+          <h2 className={styles.sectionTitle}>{t('stats.hotTags')}</h2>
           <div className={styles.tagList}>
             {stats.topTags.map(([tag, count]) => (
               <div key={tag} className={styles.tagItem}>
