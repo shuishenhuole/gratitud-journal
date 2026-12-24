@@ -91,15 +91,23 @@ function GratitudePet() {
         </motion.div>
       )}
 
-      {/* 宠物身体 - 纯CSS绘制的小光球 */}
+      {/* 宠物身体 - 纯CSS绘制的光球小宠物 */}
       <div className={styles.pet}>
+        <div className={styles.petGlow} />
         <div className={styles.petBody}>
-          <div className={styles.petGlow} />
-          <div className={styles.petFace}>
-            <div className={styles.petEye} />
-            <div className={styles.petEye} />
-            <div className={styles.petMouth} />
-          </div>
+          {/* 头顶小光角 */}
+          <div className={`${styles.petEar} ${styles.petEarLeft}`} />
+          <div className={`${styles.petEar} ${styles.petEarRight}`} />
+          {/* 眼睛 */}
+          <div className={`${styles.petEye} ${styles.petEyeLeft}`} />
+          <div className={`${styles.petEye} ${styles.petEyeRight}`} />
+          {/* 腮红 */}
+          <div className={`${styles.petBlush} ${styles.petBlushLeft}`} />
+          <div className={`${styles.petBlush} ${styles.petBlushRight}`} />
+          {/* 嘴巴 */}
+          <div className={styles.petMouth} />
+          {/* 小尾巴光点 */}
+          <div className={styles.petTail} />
         </div>
       </div>
     </motion.div>

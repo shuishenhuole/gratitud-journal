@@ -34,21 +34,17 @@
   border-top-color: var(--color-card-bg);
 }
 
+/* ===== 宠物主体 ===== */
 .pet {
   position: relative;
   width: 80px;
   height: 80px;
-}
-
-.petBody {
-  position: relative;
-  width: 100%;
-  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
+/* 外层光晕 */
 .petGlow {
   position: absolute;
   width: 100%;
@@ -56,8 +52,8 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(255, 217, 125, 0.6) 0%,
-    rgba(244, 162, 97, 0.3) 50%,
+    rgba(255, 217, 125, 0.4) 0%,
+    rgba(244, 162, 97, 0.15) 50%,
     transparent 70%
   );
   animation: glow-pulse 3s ease-in-out infinite;
@@ -69,50 +65,148 @@
     opacity: 0.8;
   }
   50% {
-    transform: scale(1.1);
+    transform: scale(1.15);
     opacity: 1;
   }
 }
 
-.petFace {
+/* 身体 */
+.petBody {
   position: relative;
-  width: 50px;
-  height: 50px;
-  background: linear-gradient(135deg, var(--color-warm-yellow), var(--color-warm-orange));
+  width: 56px;
+  height: 56px;
+  background: linear-gradient(135deg, #FFE4A0 0%, #FFD070 40%, #F4A261 100%);
   border-radius: 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  box-shadow: 0 4px 12px rgba(244, 162, 97, 0.3);
+  box-shadow: 
+    0 4px 16px rgba(244, 162, 97, 0.3),
+    inset 0 -4px 8px rgba(200, 133, 74, 0.2),
+    inset 0 4px 8px rgba(255, 255, 255, 0.3);
   z-index: 1;
+  animation: body-bob 2s ease-in-out infinite;
 }
 
-.petEye {
-  width: 6px;
-  height: 6px;
-  background: var(--color-text-primary);
+@keyframes body-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+/* 头顶小光角 */
+.petEar {
+  position: absolute;
+  top: -6px;
+  width: 10px;
+  height: 14px;
+  background: linear-gradient(180deg, #FFE4A0, #FFD070);
+  border-radius: 50% 50% 30% 30%;
+  box-shadow: 0 2px 4px rgba(244, 162, 97, 0.2);
+}
+
+.petEarLeft {
+  left: 14px;
+  transform: rotate(-15deg);
+}
+
+.petEarRight {
+  right: 14px;
+  transform: rotate(15deg);
+}
+
+/* 腮红 */
+.petBlush {
+  position: absolute;
+  width: 12px;
+  height: 8px;
+  background: rgba(255, 150, 120, 0.35);
   border-radius: 50%;
-  position: relative;
+  top: 32px;
 }
 
+.petBlushLeft {
+  left: 10px;
+}
+
+.petBlushRight {
+  right: 10px;
+}
+
+/* 眼睛 */
+.petEye {
+  position: absolute;
+  width: 8px;
+  height: 10px;
+  background: #3D3226;
+  border-radius: 50%;
+  top: 22px;
+}
+
+.petEyeLeft {
+  left: 16px;
+}
+
+.petEyeRight {
+  right: 16px;
+}
+
+/* 眼睛高光 */
 .petEye::after {
   content: '';
   position: absolute;
   top: 1px;
-  left: 1px;
-  width: 2px;
-  height: 2px;
+  right: 1px;
+  width: 3px;
+  height: 3px;
   background: white;
   border-radius: 50%;
 }
 
+/* 嘴巴 */
 .petMouth {
-  width: 12px;
-  height: 6px;
-  border: 2px solid var(--color-text-primary);
+  position: absolute;
+  top: 34px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 4px;
+  border: 2px solid #3D3226;
   border-top: none;
-  border-radius: 0 0 12px 12px;
-  margin-top: -2px;
+  border-radius: 0 0 8px 8px;
+}
+
+/* 小尾巴光点 */
+.petTail {
+  position: absolute;
+  bottom: 8px;
+  right: -4px;
+  width: 8px;
+  height: 8px;
+  background: rgba(255, 217, 125, 0.6);
+  border-radius: 50%;
+  animation: tail-wag 1.5s ease-in-out infinite;
+}
+
+@keyframes tail-wag {
+  0%, 100% { transform: translateX(0) scale(1); }
+  50% { transform: translateX(3px) scale(1.2); }
+}
+
+/* 暗色模式适配 */
+:global([data-theme="dark"]) .petBody {
+  background: linear-gradient(135deg, #D4A84A 0%, #C8854A 40%, #B07040 100%);
+  box-shadow: 
+    0 4px 16px rgba(212, 168, 74, 0.3),
+    inset 0 -4px 8px rgba(160, 100, 50, 0.3),
+    inset 0 4px 8px rgba(255, 255, 255, 0.1);
+}
+
+:global([data-theme="dark"]) .petEar {
+  background: linear-gradient(180deg, #D4A84A, #C8854A);
+}
+
+:global([data-theme="dark"]) .petGlow {
+  background: radial-gradient(
+    circle,
+    rgba(212, 168, 74, 0.3) 0%,
+    rgba(200, 133, 74, 0.1) 50%,
+    transparent 70%
+  );
 }

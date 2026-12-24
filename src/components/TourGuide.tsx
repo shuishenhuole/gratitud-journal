@@ -23,12 +23,24 @@ interface ViewRect {
   height: number
 }
 
+interface TooltipPos {
+  top: number
+  left: number
+  actualPlacement: string
+}
+
+interface TooltipSize {
+  width: number
+  height: number
+}
+
 function TourGuide({ tourKey, steps, onComplete }: TourGuideProps) {
   const { t } = useLanguage()
   const [current, setCurrent] = useState(0)
   const [active, setActive] = useState(false)
   const [rect, setRect] = useState<ViewRect | null>(null)
   const [direction, setDirection] = useState(1)
+  const [pos, setPos] = useState<TooltipPos>({ top: 0, left: 0, actualPlacement: 'bottom' })
   const tooltipRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -59,7 +71,6 @@ function TourGuide({ tourKey, steps, onComplete }: TourGuideProps) {
   useEffect(() => {
     updateRect()
     window.addEventListener('resize', updateRect)
-    // 使用 passive scroll 监听，实时更新
     window.addEventListener('scroll', updateRect, { passive: true })
     return () => {
       window.removeEventListener('resize', updateRect)
@@ -72,6 +83,75 @@ function TourGuide({ tourKey, steps, onComplete }: TourGuideProps) {
     const timer = setTimeout(updateRect, 100)
     return () => clearTimeout(timer)
   }, [current, updateRect])
+
+  // 计算气泡位置
+  const calcPosition = useCallback((size: TooltipSize): TooltipPos => {
+    if (!rect) return { top: 0, left: 0, actualPlacement: 'bottom' }
+    const vw = window.innerWidth
+    const vh = window.innerHeight
+    const padding = 8
+    const offset = 16
+    const step = steps[current] || { placement: 'bottom' }
+
+    let top = 0
+    let left = 0
+    let actualPlacement = step.placement || 'bottom'
+
+    // 理想位置
+    switch (step.placement || 'bottom') {
+      case 'bottom':
+        top = rect.top + rect.height + padding + offset
+        left = rect.left + rect.width / 2
+        break
+      case 'top':
+        top = rect.top - padding - offset
+        left = rect.left + rect.width / 2
+        break
+      case 'right':
+        top = rect.top + rect.height / 2
+        left = rect.left + rect.width + padding + offset
+        break
+      case 'left':
+        top = rect.top + rect.height / 2
+        left = rect.left - padding - offset
+        break
+    }
+
+    // 水平边界检测 - 使用实际测量的宽度，为 0 时用默认值
+    const tooltipW = size.width > 0 ? size.width : 280
+    if (left - tooltipW / 2 < 16) {
+      left = 16 + tooltipW / 2
+    } else if (left + tooltipW / 2 > vw - 16) {
+      left = vw - 16 - tooltipW / 2
+    }
+
+    // 最终边界钳制，确保 tooltip 完全在视口内
+    left = Math.max(tooltipW / 2 + 16, Math.min(left, vw - tooltipW / 2 - 16))
+
+    // 垂直 - 超出底部则翻到上方
+    if ((step.placement || 'bottom') === 'bottom' && top + size.height > vh - 16) {
+      top = rect.top - padding - offset
+      actualPlacement = 'top'
+    }
+    // 超出顶部则翻到下方
+    else if (step.placement === 'top' && top - size.height < 16) {
+      top = rect.top + rect.height + padding + offset
+      actualPlacement = 'bottom'
+    }
+
+    // 确保不超出视口
+    top = Math.max(16, Math.min(top, vh - size.height - 16))
+
+    return { top, left, actualPlacement }
+  }, [rect, current, steps])
+
+  // 浏览器绘制完成后测量实际尺寸并修正位置
+  useEffect(() => {
+    if (!tooltipRef.current || !rect) return
+    const w = tooltipRef.current.offsetWidth || 280
+    const h = tooltipRef.current.offsetHeight || 180
+    setPos(calcPosition({ width: w, height: h }))
+  }, [rect, current, calcPosition])
 
   const finish = () => {
     localStorage.setItem(`tour-${tourKey}`, 'true')
@@ -99,67 +179,8 @@ function TourGuide({ tourKey, steps, onComplete }: TourGuideProps) {
 
   const step = steps[current]
   const padding = 8
-  const offset = 16
 
-  // 计算气泡位置（全部基于视口坐标）
-  const getTooltipPosition = () => {
-    const vw = window.innerWidth
-    const vh = window.innerHeight
-    const tooltipW = Math.min(280, vw - 32)
-    const tooltipH = tooltipRef.current?.offsetHeight || 180
-
-    let top = 0
-    let left = 0
-    let actualPlacement = step.placement || 'bottom'
-
-    // 理想位置
-    switch (step.placement || 'bottom') {
-      case 'bottom':
-        top = rect.top + rect.height + padding + offset
-        left = rect.left + rect.width / 2
-        break
-      case 'top':
-        top = rect.top - padding - offset
-        left = rect.left + rect.width / 2
-        break
-      case 'right':
-        top = rect.top + rect.height / 2
-        left = rect.left + rect.width + padding + offset
-        break
-      case 'left':
-        top = rect.top + rect.height / 2
-        left = rect.left - padding - offset
-        break
-    }
-
-    // 边界检测 - 智能翻转
-    // 水平
-    if (left - tooltipW / 2 < 16) {
-      left = 16 + tooltipW / 2
-    } else if (left + tooltipW / 2 > vw - 16) {
-      left = vw - 16 - tooltipW / 2
-    }
-
-    // 垂直 - 超出底部则翻到上方
-    if ((step.placement || 'bottom') === 'bottom' && top + tooltipH > vh - 16) {
-      top = rect.top - padding - offset
-      actualPlacement = 'top'
-    }
-    // 超出顶部则翻到下方
-    else if (step.placement === 'top' && top - tooltipH < 16) {
-      top = rect.top + rect.height + padding + offset
-      actualPlacement = 'bottom'
-    }
-
-    // 确保不超出视口
-    top = Math.max(16, Math.min(top, vh - tooltipH - 16))
-
-    return { top, left, actualPlacement }
-  }
-
-  const pos = getTooltipPosition()
-
-  // 箭头方向（根据实际放置位置）
+  // 箭头方向
   const getArrowClass = (placement: string) => {
     switch (placement) {
       case 'bottom': return styles.arrowTop
@@ -170,7 +191,7 @@ function TourGuide({ tourKey, steps, onComplete }: TourGuideProps) {
     }
   }
 
-  // clip-path 挖洞：整个遮罩挖一个洞让目标元素可见且可点击
+  // clip-path 挖洞
   const clipPath = `polygon(
     0% 0%, 0% 100%,
     ${rect.left - padding}px 100%,
@@ -189,7 +210,6 @@ function TourGuide({ tourKey, steps, onComplete }: TourGuideProps) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
     >
-      {/* 遮罩层 - clip-path 挖洞，高亮区域可穿透点击 */}
       <motion.div
         className={styles.mask}
         animate={{ clipPath }}
@@ -197,7 +217,6 @@ function TourGuide({ tourKey, steps, onComplete }: TourGuideProps) {
         style={{ clipPath }}
       />
 
-      {/* 高亮边框 */}
       <motion.div
         className={styles.highlight}
         animate={{
@@ -209,7 +228,6 @@ function TourGuide({ tourKey, steps, onComplete }: TourGuideProps) {
         transition={{ type: 'spring', stiffness: 300, damping: 30 }}
       />
 
-      {/* 气泡 - fixed 定位 */}
       <AnimatePresence mode="wait">
         <motion.div
           key={current}
@@ -240,7 +258,6 @@ function TourGuide({ tourKey, steps, onComplete }: TourGuideProps) {
             damping: 30
           }}
         >
-          {/* 步骤指示器 */}
           <div className={styles.stepIndicator}>
             {steps.map((_, i) => (
               <motion.div
