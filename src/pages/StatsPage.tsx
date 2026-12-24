@@ -2,7 +2,35 @@ import { useEffect, useMemo } from 'react'
 import { motion } from 'framer-motion'
 import dayjs from 'dayjs'
 import { useGratitudeStore } from '../stores/gratitudeStore'
+import TourGuide from '../components/TourGuide'
 import styles from './StatsPage.module.css'
+
+const tourSteps = [
+  {
+    target: '[data-tour="header"]',
+    title: '我的数据',
+    desc: '在这里查看你的感恩记录统计，见证成长的轨迹。',
+    placement: 'bottom' as const
+  },
+  {
+    target: '[data-tour="stats"]',
+    title: '统计卡片',
+    desc: '显示连续天数、总记录数、本月和本年的记录数量。',
+    placement: 'bottom' as const
+  },
+  {
+    target: '[data-tour="heatmap"]',
+    title: '热力图',
+    desc: '展示最近 12 周每天的记录情况，颜色越深表示记录越多。',
+    placement: 'top' as const
+  },
+  {
+    target: '[data-tour="tags"]',
+    title: '热门标签',
+    desc: '显示你最常使用的标签，看看哪些主题出现得最多。',
+    placement: 'top' as const
+  }
+]
 
 function StatsPage() {
   const { entries, streak, loadEntries, calculateStreak } = useGratitudeStore()
@@ -69,8 +97,11 @@ function StatsPage() {
 
   return (
     <div className={styles.container}>
+      <TourGuide tourKey="stats" steps={tourSteps} />
+
       <motion.div
         className={styles.header}
+        data-tour="header"
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
       >
@@ -79,7 +110,7 @@ function StatsPage() {
       </motion.div>
 
       {/* 统计卡片 */}
-      <div className={styles.statsGrid}>
+      <div className={styles.statsGrid} data-tour="stats">
         <motion.div
           className={styles.statCard}
           initial={{ opacity: 0, y: 20 }}
@@ -128,6 +159,7 @@ function StatsPage() {
       {/* 热力图 */}
       <motion.div
         className={styles.heatmap}
+        data-tour="heatmap"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.5 }}
@@ -161,6 +193,7 @@ function StatsPage() {
       {stats.topTags.length > 0 && (
         <motion.div
           className={styles.tags}
+          data-tour="tags"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6 }}
