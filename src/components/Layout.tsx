@@ -3,31 +3,31 @@ import { motion } from 'framer-motion'
 import styles from './Layout.module.css'
 
 const navItems = [
-  { path: '/', label: '今日感恩', icon: '☀️' },
-  { path: '/light-wall', label: '光墙', icon: '✨' },
-  { path: '/timeline', label: '时光回溯', icon: '📅' },
-  { path: '/stats', label: '我的数据', icon: '📊' }
+  { path: '/today', label: '今日感恩', marker: 'sun' },
+  { path: '/light-wall', label: '光墙', marker: 'wall' },
+  { path: '/timeline', label: '时光回溯', marker: 'cal' },
+  { path: '/stats', label: '我的数据', marker: 'chart' }
 ]
 
 function Layout() {
   return (
     <div className={styles.layout}>
       <nav className={styles.nav}>
-        <div className={styles.logo}>
-          <span className={styles.logoIcon}>🌅</span>
+        <NavLink to="/today" className={styles.logo}>
+          <span className={styles.logoDot} />
           <span className={styles.logoText}>每日一光</span>
-        </div>
+        </NavLink>
         <div className={styles.navLinks}>
           {navItems.map(item => (
             <NavLink
               key={item.path}
               to={item.path}
-              end={item.path === '/'}
+              end={item.path === '/today'}
               className={({ isActive }) => 
                 `${styles.navLink} ${isActive ? styles.active : ''}`
               }
             >
-              <span className={styles.navIcon}>{item.icon}</span>
+              <span className={`${styles.navMarker} ${styles[item.marker]}`} />
               <span className={styles.navLabel}>{item.label}</span>
             </NavLink>
           ))}
